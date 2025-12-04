@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel Éditeur{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    /* --- NAVBAR --- */
+
+    .navbar > div {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .navbar .menu a {
+        color: white;
+        text-decoration: none;
+        margin-left: 1rem;
+        font-weight: bold;
+    }
+
+    .navbar .menu a:hover {
+        text-decoration: underline;
+    }
+
+    .search-box input {
+        padding: 0.3rem 0.6rem;
+        border-radius: 8px;
+        border: none;
+        font-size: 0.9rem;
+    }
+
+    /* --- FORMULAIRE --- */
+    .form-container {
+        max-width: 600px;
+        margin: 3rem auto;
+        background-color: rgba(255,255,255,0.95);
+        padding: 2rem 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    h1 {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        color: #333;
+    }
+
+    .form-group {
+        margin-bottom: 1.2rem;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1rem;
+        transition: 0.3s;
+    }
+
+    .form-group input:focus {
+        border-color: #4b79a1;
+        box-shadow: 0 0 5px rgba(75, 121, 161, 0.4);
+        outline: none;
+    }
+
+    .btn-submit {
+        background-color: #4b79a1;
+        color: white;
+        border: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: 10px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+        background-color: #355c7d;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin-top: 1rem;
+        background-color: #7f8c8d;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .btn-back:hover {
+        background-color: #626e70;
+    }
+</style>
+
+
+
+<!-- 🔹 FORMULAIRE NOUVEL ÉDITEUR -->
+<div class="form-container">
+    <h1> Ajouter un nouvel éditeur</h1>
+
+    {{ form_start(form) }}
+        <div class="form-group">
+            {{ form_label(form.nom) }}
+            {{ form_widget(form.nom, {'attr': {'placeholder':'Nom de l\'éditeur'}}) }}
+            {{ form_errors(form.nom) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.pays) }}
+            {{ form_widget(form.pays, {'attr': {'placeholder':'Pays'}}) }}
+            {{ form_errors(form.pays) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.adresse) }}
+            {{ form_widget(form.adresse, {'attr': {'placeholder':'Adresse complète'}}) }}
+            {{ form_errors(form.adresse) }}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(form.telephone) }}
+            {{ form_widget(form.telephone, {'attr': {'placeholder':'Téléphone'}}) }}
+            {{ form_errors(form.telephone) }}
+        </div>
+
+        <button class="btn-submit">{{ button_label|default('Enregistrer') }}</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('app_editeur_index') }}" class="btn-back">← Retour à la liste</a>
+</div>
+{% endblock %}

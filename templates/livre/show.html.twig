@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}📖 Détails du Livre{% endblock %}
+
+{% block body %}
+<style>
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    background: #f1f5f9;
+}
+
+.container {
+    max-width: 500px;
+    margin: 2rem auto;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #74b9ff, #0984e3);
+}
+
+.book-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.book-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 8px 20px rgba(116, 185, 255, 0.3);
+}
+
+.book-title-header {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0;
+}
+
+.details-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.detail-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 1.2rem;
+    border-left: 4px solid #74b9ff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detail-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.detail-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4a5568;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.detail-value {
+    font-size: 1.1rem;
+    color: #2d3748;
+    font-weight: 500;
+}
+
+.empty-value {
+    color: #a0aec0;
+    font-style: italic;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    color: white;
+    text-decoration: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(116, 185, 255, 0.3);
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(116, 185, 255, 0.4);
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .container { margin: 1rem; padding: 1.5rem; }
+    .book-title-header { font-size: 1.5rem; }
+}
+</style>
+
+<div class="container">
+    <div class="book-header">
+        <div class="book-icon">📘</div>
+        <h1 class="book-title-header">{{ livre.titre }}</h1>
+    </div>
+
+    <div class="details-grid">
+        <div class="detail-card">
+            <div class="detail-label">Quantité</div>
+            <div class="detail-value">{{ livre.quantite }}</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">Prix Unitaire</div>
+            <div class="detail-value">{{ livre.prixUnitaire|number_format(2, ',', ' ') }} DT</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">ISBN</div>
+            <div class="detail-value">{{ livre.isbn ?: '—' }}</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">Date de Publication</div>
+            <div class="detail-value">{{ livre.datePublication ? livre.datePublication|date('d/m/Y') : '—' }}</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">Catégorie</div>
+            <div class="detail-value">{{ livre.categorie ? livre.categorie.designation : '—' }}</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">Éditeur</div>
+            <div class="detail-value">{{ livre.editeur ? livre.editeur.nom : '—' }}</div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-label">Auteurs</div>
+            <div class="detail-value">
+                {% for auteur in livre.auteurs %}
+                    {{ auteur.nom }}{% if not loop.last %}, {% endif %}
+                {% else %}
+                    Aucun
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="action-bar" style="text-align:center;">
+        <a href="{{ path('app_livre_index') }}" class="back-button">← Retour à la liste</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.detail-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

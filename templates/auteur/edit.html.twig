@@ -1,0 +1,177 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un Auteur{% endblock %}
+
+{% block body %}
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* 🌐 NAVBAR */
+
+
+.navbar > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-back {
+    background-color:#7f8c8d;
+    color:white;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:bold;
+    display:inline-block;
+    margin-top:1rem;
+}
+.btn-back:hover { background-color:#626e70; }
+.navbar .menu a {
+    color: white;
+    text-decoration: none;
+    margin-left: 1rem;
+    font-weight: bold;
+}
+
+.navbar .menu a:hover {
+    text-decoration: underline;
+}
+
+.navbar .search-box input {
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.9rem;
+}
+
+/* 📦 CONTENEUR FORMULAIRE */
+.container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem 2.5rem;
+    background-color: rgba(255,255,255,0.95);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* 📝 TITRE */
+h1 {
+    text-align: center;
+    margin-bottom: 1.8rem;
+    color: #2c3e50;
+}
+
+/* 🧾 FORMULAIRE */
+form div {
+    margin-bottom: 1rem;
+}
+
+label {
+    font-weight: bold;
+    color: #2c3e50;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #1abc9c;
+    box-shadow: 0 0 5px rgba(26,188,156,0.5);
+}
+
+/* 🔘 BOUTONS */
+.btn {
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #16a085;
+}
+
+.btn-back {
+    background-color: #3498db;
+    color: white;
+    text-decoration: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-back:hover {
+    background-color: #217dbb;
+}
+
+.btn-delete {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.2rem;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-delete:hover {
+    background-color: #c0392b;
+}
+
+/* Conteneur pour mettre 3 boutons sur la même ligne */
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+}
+</style>
+
+
+<!-- 🧾 FORMULAIRE -->
+<div class="container">
+    <h1>✏️ Modifier l'Auteur</h1>
+
+  <form method="post" action="{{ path('app_auteur_edit', {'id': auteur.id}) }}">
+    {{ form_widget(form) }}
+    <div class="button-row">
+        <button type="submit" class="btn">Enregistrer</button>
+        <a href="{{ path('app_auteur_index') }}" class="btn-back">⬅️ Retour à la liste</a>
+    </div>
+</form>
+
+<!-- Formulaire delete séparé -->
+                    {{ include('auteur/_delete_form.html.twig', {'auteur': auteur, 'btn_class': 'btn-delete'}) }}
+
+</div>
+
+<script>
+function filterTable() {
+    const input = document.getElementById('navbarSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('table tbody tr');
+    rows.forEach(row => {
+        const values = Array.from(row.querySelectorAll('td')).map(td => td.textContent.toLowerCase());
+        row.style.display = values.some(val => val.includes(input)) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

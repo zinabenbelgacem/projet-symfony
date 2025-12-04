@@ -1,0 +1,63 @@
+security:
+    password_hashers:
+        App\Entity\User: 'auto'
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        
+        # Firewall pour toutes les APIs
+        api:
+            pattern: ^/(api|apii|livre)
+            stateless: false
+            provider: app_user_provider
+            # Pas de form_login pour éviter l'authentification
+            # Les routes OPTIONS doivent être publiques
+            
+        # Firewall principal
+        main:
+            pattern: ^/
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: login
+                check_path: login
+                success_handler: App\Controller\LoginSuccessHandler
+            logout:
+                path: /logout
+                target: app_accueil
+            
+    access_control:
+        # Autoriser les requêtes OPTIONS (preflight CORS)
+        - { path: ^/(api|apii|livre), methods: [OPTIONS], roles: PUBLIC_ACCESS }
+        
+        # APIs publiques
+        - { path: ^/apii/panier, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/add, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/remove, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/update, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/clear, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/checkout, roles: PUBLIC_ACCESS }
+        - { path: ^/apii/success, roles: PUBLIC_ACCESS }
+        - { path: ^/livre/api/list, roles: PUBLIC_ACCESS }
+        - { path: ^/livre/api/categories, roles: PUBLIC_ACCESS }
+        - { path: ^/livre/api/editeurs, roles: PUBLIC_ACCESS }
+        - { path: ^/livre/api/auteurs, roles: PUBLIC_ACCESS }
+        
+        # APIs authentifiées
+        - { path: ^/api/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        
+        # Routes web
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/app_accueil, roles: ROLE_USER }

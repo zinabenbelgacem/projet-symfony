@@ -1,0 +1,304 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres - LibrairiePro{% endblock %}
+
+{% block body %}
+<div class="settings-section">
+    <h1><i class="fas fa-cog"></i> Paramètres</h1>
+    
+    <div class="settings-section">
+        <h2><i class="fas fa-bell"></i> Notifications</h2>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Notifications par email</h4>
+                <p>Recevoir des notifications par email pour les nouvelles activités</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Notifications de nouveaux livres</h4>
+                <p>Être alerté lorsqu'un nouveau livre est ajouté</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Notifications de rappel</h4>
+                <p>Recevoir des rappels pour les retours de livres</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h2><i class="fas fa-lock"></i> Sécurité</h2>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Authentification à deux facteurs</h4>
+                <p>Ajouter une couche de sécurité supplémentaire à votre compte</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Connexions suspectes</h4>
+                <p>Être alerté en cas de connexion depuis un nouvel appareil</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h2><i class="fas fa-palette"></i> Apparence</h2>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Mode sombre</h4>
+                <p>Basculer entre le mode clair et sombre</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="settings-option">
+            <div class="option-info">
+                <h4>Langue</h4>
+                <p>Choisir la langue de l'interface</p>
+            </div>
+         <select id="languageSelect" onchange="changeLanguage(this.value)" style="width: auto; margin: 0;">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+        </div>
+    </div>
+
+    <div class="form-actions" style="margin-top: 40px; display: flex; gap: 12px;">
+        <button type="submit" class="btn" id="saveSettings">
+            <i class="fas fa-save"></i>
+            Enregistrer les paramètres
+        </button>
+        <a href="{{ path('app_home') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Retour
+        </a>
+    </div>
+</div>
+
+<script>
+    // Fonction pour mettre à jour l'état du toggle du mode sombre
+    function updateDarkModeToggle() {
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (darkModeToggle) {
+            darkModeToggle.checked = currentTheme === 'dark';
+        }
+    }
+
+    // Synchroniser le toggle du mode sombre avec le bouton du header
+    document.getElementById('darkModeToggle').addEventListener('change', function() {
+        document.getElementById('themeToggle').click();
+        setTimeout(updateDarkModeToggle, 100);
+    });
+
+    // Gestion du changement de langue
+    document.getElementById('languageSelect').addEventListener('change', function() {
+        const selectedLanguage = this.value;
+        localStorage.setItem('preferredLanguage', selectedLanguage);
+        
+        // Afficher un message de confirmation
+        showLanguageChangeMessage(selectedLanguage);
+    });
+
+    // Fonction pour afficher un message de changement de langue
+    function showLanguageChangeMessage(language) {
+        // Supprimer les anciens messages
+        const oldMessage = document.querySelector('.language-change-message');
+        if (oldMessage) {
+            oldMessage.remove();
+        }
+
+        const messages = {
+            'fr': 'Langue changée en Français. Les modifications seront appliquées après rechargement.',
+            'en': 'Language changed to English. Changes will take effect after reload.',
+            'ar': 'تم تغيير اللغة إلى العربية. سيتم تطبيق التغييرات بعد إعادة التحميل.'
+        };
+
+        const message = document.createElement('div');
+        message.className = 'alert alert-info language-change-message';
+        message.style.marginTop = '20px';
+        message.style.animation = 'fadeInUp 0.5s ease';
+        message.innerHTML = `
+            <i class="fas fa-info-circle"></i>
+            ${messages[language]}
+            <button type="button" class="btn btn-sm" onclick="location.reload()" style="margin-left: 10px;">
+                <i class="fas fa-redo"></i> Recharger
+            </button>
+        `;
+
+        document.querySelector('.settings-section').insertBefore(message, document.querySelector('.form-actions'));
+        
+        // Supprimer le message après 5 secondes
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.remove();
+            }
+        }, 5000);
+    }
+
+    // Initialiser les paramètres au chargement de la page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mode sombre
+        updateDarkModeToggle();
+        
+        // Langue
+        const savedLanguage = localStorage.getItem('preferredLanguage') || 'fr';
+        document.getElementById('languageSelect').value = savedLanguage;
+        
+        // Écouter les changements de thème
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.attributeName === 'data-theme') {
+                    updateDarkModeToggle();
+                }
+            });
+        });
+        
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+    });
+
+    // Gestion de l'enregistrement des paramètres
+    document.getElementById('saveSettings').addEventListener('click', function() {
+        // Récupérer tous les paramètres
+        const settings = {
+            darkMode: document.getElementById('darkModeToggle').checked,
+            language: document.getElementById('languageSelect').value,
+            emailNotifications: document.querySelector('input[type="checkbox"]').checked,
+            // Ajouter d'autres paramètres ici
+        };
+
+        // Sauvegarder dans le localStorage
+        localStorage.setItem('appSettings', JSON.stringify(settings));
+        
+        // Afficher un message de succès
+        showSuccessMessage();
+    });
+
+    // Fonction pour afficher un message de succès
+    function showSuccessMessage() {
+        // Supprimer les anciens messages
+        const oldMessage = document.querySelector('.settings-save-message');
+        if (oldMessage) {
+            oldMessage.remove();
+        }
+
+        const message = document.createElement('div');
+        message.className = 'alert alert-success settings-save-message';
+        message.style.marginTop = '20px';
+        message.style.animation = 'fadeInUp 0.5s ease';
+        message.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            Paramètres enregistrés avec succès !
+        `;
+
+        document.querySelector('.settings-section').insertBefore(message, document.querySelector('.form-actions'));
+        
+        // Supprimer le message après 3 secondes
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.remove();
+            }
+        }, 3000);
+    }
+
+    // Charger les paramètres sauvegardés
+    function loadSavedSettings() {
+        const savedSettings = localStorage.getItem('appSettings');
+        if (savedSettings) {
+            const settings = JSON.parse(savedSettings);
+            
+            // Appliquer les paramètres
+            document.getElementById('darkModeToggle').checked = settings.darkMode;
+            document.getElementById('languageSelect').value = settings.language;
+            
+            // Mettre à jour le thème si nécessaire
+            if (settings.darkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    }
+
+    // Charger les paramètres au démarrage
+    document.addEventListener('DOMContentLoaded', loadSavedSettings);
+
+    function changeLanguage(locale) {
+    window.location.href = `/change-language/${locale}`;
+}
+</script>
+
+<style>
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid #3b82f6;
+        color: #3b82f6;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid #10b981;
+        color: #10b981;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .language-change-message,
+    .settings-save-message {
+        animation: fadeInUp 0.5s ease;
+    }
+</style>
+{% endblock %}

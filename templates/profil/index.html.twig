@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - LibrairiePro{% endblock %}
+
+{% block body %}
+<div class="profile-section">
+    <h1><i class="fas fa-user"></i> Mon Profil</h1>
+    
+    {% if app.user %}
+        <!-- Messages flash -->
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+        
+        <!-- Utilisateur connecté -->
+        <div class="profile-header">
+            <img src="{{ asset('images/prfil.jpeg') }}" alt="Photo de profil" class="profile-avatar">
+            <div class="profile-info">
+                <h2>{{ app.user.email }}</h2>
+                <p>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <span class="badge badge-primary">Administrateur</span>
+                    {% else %}
+                        <span class="badge badge-success">Utilisateur</span>
+                    {% endif %}
+                </p>
+                <p>Compte utilisateur actif</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" value="{{ app.user.email }}" readonly>
+            </div>
+            
+            <!-- SECTION MOT DE PASSE SÉCURISÉE -->
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="password" id="password" value="••••••••" readonly style="flex: 1;">
+                    <a href="{{ path('change_password') }}" class="btn btn-secondary" style="white-space: nowrap;">
+                        <i class="fas fa-key"></i> Modifier
+                    </a>
+                </div>
+                            <small style="color: #666; font-size: 0.85em; margin-top: 5px; display: block;">
+        <i class="fas fa-info-circle"></i> Pour des raisons de sécurité, votre mot de passe est chiffré et ne peut pas être affiché
+    </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="role">Rôle</label>
+                <input type="text" id="role" value="{% if is_granted('ROLE_ADMIN') %}Administrateur{% else %}Utilisateur{% endif %}" readonly>
+            </div>
+            
+       
+            <div class="form-group form-full">
+                <label for="bio">Biographie</label>
+                <textarea id="bio" rows="4">Passionné de lecture et de gestion de bibliothèque. J'aime découvrir de nouveaux auteurs et partager mes coups de cœur littéraires.</textarea>
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 30px; display: flex; gap: 12px;">
+            <button type="submit" class="btn">
+                <i class="fas fa-save"></i>
+                Enregistrer les modifications
+            </button>
+            <a href="{{ path('app_home') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+        </div>
+    {% else %}
+        <!-- Utilisateur non connecté -->
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            Vous devez être connecté pour accéder à cette page.
+        </div>
+        <div class="auth-redirect" style="text-align: center; margin-top: 30px;">
+            <a href="{{ path('login') }}" class="btn">
+                <i class="fas fa-sign-in-alt"></i>
+                Se connecter
+            </a>
+            <a href="{{ path('register') }}" class="btn btn-secondary">
+                <i class="fas fa-user-plus"></i>
+                Créer un compte
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

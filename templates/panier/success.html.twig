@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement réussi{% endblock %}
+
+{% block body %}
+<style>
+/* Conteneur principal centré */
+.success-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 80vh;
+    text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: #fff;
+    animation: fadeIn 1s ease-in-out;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* Icone check animé */
+.success-icon {
+    font-size: 6rem;
+    margin-bottom: 1rem;
+    animation: pop 0.6s ease forwards;
+}
+
+/* Titres */
+.success-container h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    animation: slideIn 0.8s ease forwards;
+}
+
+.success-container p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    animation: slideIn 1s ease forwards;
+}
+
+/* Bouton retour */
+.success-container a {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background-color: #fff;
+    color: #2575fc;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    animation: fadeIn 1.2s ease forwards;
+}
+
+.success-container a:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-3px);
+}
+
+/* Animations */
+@keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+</style>
+
+<div class="success-container">
+    <div class="success-icon">✅</div>
+    <h1>Paiement réussi !</h1>
+    <p>Merci pour votre achat. Votre commande est confirmée.</p>
+    <a href="{{ path('app_accueil') }}">Retour à l'accueil</a>
+</div>
+{% endblock %}

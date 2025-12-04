@@ -1,0 +1,1078 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - LibrairiePro{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8fafc;
+        --bg-card: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --border-color: #e2e8f0;
+        --shadow: rgba(0, 0, 0, 0.05);
+        --shadow-hover: rgba(0, 0, 0, 0.1);
+        --accent-primary: #6366f1;
+        --accent-secondary: #8b5cf6;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --chart-grid: #e2e8f0;
+        --gradient-primary: linear-gradient(135deg, #6366f1, #8b5cf6);
+        --gradient-secondary: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    [data-theme="dark"] {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --bg-card: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+        --shadow: rgba(0, 0, 0, 0.3);
+        --shadow-hover: rgba(0, 0, 0, 0.5);
+        --chart-grid: #334155;
+    }
+
+    .dashboard-container {
+        background: var(--bg-primary);
+        min-height: 100vh;
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    /* Header avec design moderne et élégant */
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 5rem 2rem 4rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(102, 126, 234, 0.4);
+    }
+
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .dashboard-header h1 {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        position: relative;
+        text-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        letter-spacing: -1px;
+        animation: fadeInDown 0.8s ease;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .dashboard-header p {
+        font-size: 1.3rem;
+        opacity: 0.95;
+        position: relative;
+        margin-bottom: 3rem;
+        font-weight: 500;
+        animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Stats Cards avec design épuré et moderne */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+
+    .stat-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 8px 20px var(--shadow);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 25px 50px var(--shadow-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: rotate(10deg) scale(1.1);
+    }
+
+    .stat-content h3 {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+    }
+
+    .stat-value {
+        font-size: 3rem;
+        font-weight: 900;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 0.75rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .trend-up { color: var(--success); }
+    .trend-down { color: var(--danger); }
+
+    /* Section Headers avec style moderne */
+    .section {
+        margin-bottom: 5rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 3px solid var(--border-color);
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -1.5rem;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+    }
+
+    .view-all {
+        color: var(--accent-primary);
+        text-decoration: none;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        background: rgba(99, 102, 241, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .view-all:hover {
+        gap: 1rem;
+        background: var(--gradient-primary);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    /* Categories Grid avec design carte moderne */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 2rem;
+    }
+
+    .category-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 20px;
+        padding: 2.5rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        z-index: 0;
+    }
+
+    .category-card:hover::before {
+        opacity: 0.08;
+    }
+
+    .category-card:hover {
+        transform: translateY(-10px) scale(1.03);
+        box-shadow: 0 20px 40px var(--shadow-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .favorite-btn.favorited {
+        background: #ef4444;
+        color: white;
+    }
+
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+        color: var(--accent-primary);
+        transition: all 0.4s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    .category-card:hover .category-icon {
+        background: var(--gradient-primary);
+        color: white;
+        transform: scale(1.15) rotate(-5deg);
+    }
+
+    .category-card h3 {
+        font-size: 1.3rem;
+        color: var(--text-primary);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .category-count {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Editors & Authors Grid */
+    .editors-grid,
+    .authors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+
+    .editor-card,
+    .author-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 20px;
+        padding: 2rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .editor-card:hover,
+    .author-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px var(--shadow-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .author-card {
+        text-align: center;
+    }
+
+    .author-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        margin: 0 auto 1.5rem;
+        font-weight: 900;
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .author-card:hover .author-avatar {
+        transform: scale(1.1) rotate(-5deg);
+    }
+
+    .editor-info {
+        margin-top: 1.5rem;
+    }
+
+    .editor-info p {
+        margin: 0.5rem 0;
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Books Grid avec design premium */
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 2.5rem;
+    }
+
+    .book-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 24px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .book-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 30px 60px var(--shadow-hover);
+        border-color: var(--accent-primary);
+    }
+
+    .book-image {
+        width: 100%;
+        height: 240px;
+        overflow: hidden;
+        position: relative;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .book-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .book-card:hover .book-img {
+        transform: scale(1.1);
+    }
+
+    .book-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--accent-primary);
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        z-index: 2;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .book-content {
+        padding: 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .book-content h3 {
+        font-size: 1.4rem;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    /* Rating System amélioré */
+    .book-rating {
+        margin-bottom: 1.5rem;
+    }
+
+    .stars {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 0.75rem;
+    }
+
+    .star {
+        font-size: 1.4rem;
+        color: #e2e8f0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .star:hover,
+    .star.filled {
+        color: #f59e0b;
+        transform: scale(1.15);
+    }
+
+    .rating-text {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .book-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .book-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .book-meta-item i {
+        color: var(--accent-primary);
+    }
+
+    /* Price Section modernisée */
+    .book-price {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
+        border-radius: 16px;
+        border: 2px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .price-current {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--success);
+    }
+
+    .book-actions {
+        margin-top: auto;
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-primary {
+        flex: 2;
+        text-align: center;
+        background: var(--gradient-primary);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--bg-secondary);
+        border: 2px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+    }
+
+    .btn-icon:hover {
+        background: var(--accent-primary);
+        color: white;
+        border-color: var(--accent-primary);
+        transform: translateY(-3px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem;
+        color: var(--text-secondary);
+        grid-column: 1 / -1;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .dashboard-header {
+            padding: 3rem 1.5rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+        }
+
+        .stats-grid,
+        .categories-grid,
+        .editors-grid,
+        .authors-grid,
+        .books-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .book-actions {
+            flex-direction: column;
+        }
+
+        .btn-icon {
+            width: 100%;
+        }
+    }
+    .book-image {
+    width: 100%;
+    height: 280px; /* Augmenté de 240px à 280px */
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.book-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Couvre toute la zone */
+    object-position: center; /* Centre l'image */
+    transition: transform 0.4s ease;
+    display: block; /* Élimine les espaces blancs */
+}
+
+.book-card:hover .book-img {
+    transform: scale(1.08); /* Légèrement réduit pour une meilleure visibilité */
+}
+
+.book-badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: rgba(255, 255, 255, 0.98);
+    color: var(--accent-primary);
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+</style>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1>📚 Tableau de Bord LibrairiePro</h1>
+        <p>Gestion complète de votre bibliothèque en temps réel</p>
+    </div>  
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>Total Livres</h3>
+                    <div class="stat-value">{{ livres|length }}</div>
+                    <div class="stat-trend trend-up">
+                        <span>↑ 12%</span>
+                        <span>ce mois</span>
+                    </div>
+                </div>
+                <div class="stat-icon">📚</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>Catégories</h3>
+                    <div class="stat-value">{{ categories|length }}</div>
+                    <div class="stat-trend trend-up">
+                        <span>↑ 5%</span>
+                        <span>ce mois</span>
+                    </div>
+                </div>
+                <div class="stat-icon">📁</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>Éditeurs</h3>
+                    <div class="stat-value">{{ editeurs|length }}</div>
+                    <div class="stat-trend trend-up">
+                        <span>↑ 8%</span>
+                        <span>ce mois</span>
+                    </div>
+                </div>
+                <div class="stat-icon">🏢</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>Auteurs</h3>
+                    <div class="stat-value">{{ auteurs is defined ? auteurs|length : 0 }}</div>
+                    <div class="stat-trend trend-up">
+                        <span>↑ 15%</span>
+                        <span>ce mois</span>
+                    </div>
+                </div>
+                <div class="stat-icon">✍️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Catégories Populaires</h2>
+            <a href="{{ path('app_categorie_index') }}" class="view-all">
+                Voir tout
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="categories-grid">
+            {% for categorie in categories|slice(0, 6) %}
+                <div class="category-card">
+                    <div class="category-icon">
+                        {% if categorie.designation == 'Biographie' %}📖
+                        {% elseif categorie.designation == 'Science-Fiction' %}🔬
+                        {% elseif categorie.designation == 'Histoire' %}📜
+                        {% elseif categorie.designation == 'Informatique' %}💻
+                        {% elseif categorie.designation == 'Philosophie' %}📖
+                        {% elseif categorie.designation == 'Animation' %}📖
+                        {% elseif categorie.designation == 'Politique' %}📖
+
+                        {% else %}📚{% endif %}
+                    </div>
+                    <h3>{{ categorie.designation }}</h3>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Aucune catégorie disponible</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    <!-- Editors Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">🏢 Éditeurs</h2>
+            <a href="{{ path('app_editeur_index') }}" class="view-all">
+                Voir tout
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="editors-grid">
+            {% for editeur in editeurs|slice(0, 6) %}
+                <div class="editor-card">
+                    <h3>{{ editeur.nom }}</h3>
+                    <div class="editor-info">
+                        {% if editeur.pays is defined %}
+                            <p>🌍 {{ editeur.pays }}</p>
+                        {% endif %}
+                        {% if editeur.telephone is defined %}
+                            <p>📞 {{ editeur.telephone }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Aucun éditeur trouvé</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Authors Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">✍️ Auteurs</h2>
+            <a href="{{ path('app_auteur_index') }}" class="view-all">
+                Voir tout
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="authors-grid">
+            {% for auteur in auteurs|slice(0, 6) %}
+                <div class="author-card">
+                    <div class="author-avatar">
+                        {{ auteur.nom|first|upper }}
+                    </div>
+                    <h3>{{ auteur.nom }} {{ auteur.prenom }}</h3>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Aucun auteur disponible</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Recent Books Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">📚 Livres Récents</h2>
+            <a href="{{ path('app_livre_index') }}" class="view-all">
+                Voir tout
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="books-grid">
+            {% for livre in livres|slice(0, 6) %}
+                <div class="book-card">
+                    <div class="book-image">
+                        <img 
+                            src="{{ asset('images/' ~ (livre.categorie ? livre.categorie.designation|lower : 'general') ~ '.jpg') }}" 
+                            alt="Image du livre" 
+                            class="book-img"
+                            onerror="this.src='{{ asset('images/animation.jpg') }}'"
+                                style="width:430px; height:auto; object-fit:cover;"
+                        >
+                        <div class="book-badge">
+                            {{ livre.categorie ? livre.categorie.designation : 'Général' }}
+                        </div>
+                    </div>
+
+                    <div class="book-content">
+                        <h3>{{ livre.titre }}</h3>
+                        
+                        <!-- Système d'étoiles -->
+                        <div class="book-rating">
+                            <div class="stars" data-book="{{ livre.id }}">
+                                <span class="star" data-rating="1">★</span>
+                                <span class="star" data-rating="2">★</span>
+                                <span class="star" data-rating="3">★</span>
+                                <span class="star" data-rating="4">★</span>
+                                <span class="star" data-rating="5">★</span>
+                            </div>
+                            <div class="rating-text">Noter ce livre</div>
+                        </div>
+
+                        <div class="book-meta">
+                            <div class="book-meta-item">
+                                <i class="fas fa-user-edit"></i>
+                                <span>Auteur: 
+                                {% if livre.auteurs|length > 0 %}
+                                    {% for auteur in livre.auteurs %}
+                                        {{ auteur.nom }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    Auteur inconnu
+                                {% endif %}
+                                </span>
+                            </div>
+                            <div class="book-meta-item">
+                                <i class="fas fa-building"></i>
+                                <span>Editeur: {{ livre.editeur ? livre.editeur.nom : 'Éditeur inconnu' }}</span>
+                            </div>
+                            <div class="book-meta-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Publication: {{ livre.datePublication ? livre.datePublication|date('Y') : 'Date inconnue' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Section Prix -->
+                        <div class="book-price">
+                            <div class="price-current">{{ (livre.prixUnitaire )|number_format(2, ',', ' ') }} DT</div>
+                        </div>
+
+                        <div class="book-actions">
+                            <button class="btn-primary" 
+                                onclick="addToCart({{ livre.id }}, {{ app.user ? 'true' : 'false' }})">
+                                🛒 Acheter maintenant
+                            </button>
+                            <button class="btn-icon" onclick="voirDetails({{ livre.id }})">
+                                👁️
+                            </button>
+                            <button class="btn-icon favorite-btn" data-id="{{ livre.id }}">
+                                ❤️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Aucun livre disponible</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+<script>
+    // Système de notation par étoiles
+    const bookRatings = {};
+
+    document.querySelectorAll('.stars').forEach(starContainer => {
+        const bookId = starContainer.getAttribute('data-book');
+        const stars = starContainer.querySelectorAll('.star');
+        const ratingText = starContainer.nextElementSibling;
+        
+        stars.forEach((star, index) => {
+            // Effet au survol
+            star.addEventListener('mouseenter', () => {
+                stars.forEach((s, i) => {
+                    if (i <= index) {
+                        s.classList.add('filled');
+                    } else {
+                        s.classList.remove('filled');
+                    }
+                });
+            });
+
+            // Clic pour noter
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                bookRatings[bookId] = rating;
+                
+                stars.forEach((s, i) => {
+                    if (i < rating) {
+                        s.classList.add('filled');
+                    } else {
+                        s.classList.remove('filled');
+                    }
+                });
+                
+                ratingText.textContent = `Votre note: ${rating}/5 ⭐`;
+                ratingText.style.color = '#10b981';
+                
+                // Animation de confirmation
+                starContainer.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    starContainer.style.transform = 'scale(1)';
+                }, 200);
+
+                console.log(`Livre ${bookId} noté ${rating}/5`);
+            });
+        });
+
+        // Réinitialiser au survol
+        starContainer.addEventListener('mouseleave', () => {
+            const currentRating = bookRatings[bookId] || 0;
+            stars.forEach((s, i) => {
+                if (i < currentRating) {
+                    s.classList.add('filled');
+                } else {
+                    s.classList.remove('filled');
+                }
+            });
+        });
+    });
+    const stripePublicKey = "{{ stripe_public_key }}"; // clé publique depuis Symfony
+
+    // Fonctions pour les boutons d'action
+async function acheterLivre(livreId) {
+    try {
+        const response = await fetch(`/create-checkout-session/${livreId}`, { method: 'POST' });
+        const data = await response.json();
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        const stripe = Stripe(data.publicKey); // Stripe chargé depuis <script src="https://js.stripe.com/v3.js">
+        await stripe.redirectToCheckout({ sessionId: data.id });
+    } catch (err) {
+        console.error('Erreur fetch:', err);
+        alert('Impossible de créer la session de paiement.');
+    }
+}
+
+async function addToCart(id) {
+    try {
+        const res = await fetch(`/panier/add/${id}`, { method: 'POST' });
+
+        // Si non autorisé, redirige vers la page de login
+         if (!isConnected) {
+            // Rediriger vers login si pas connecté
+            window.location.href = "{{ path('login') }}";
+            return;
+        }
+
+
+        const data = await res.json();
+        console.log(data); // pour vérifier le contenu du panier
+
+        if (data.success) {
+            alert('Livre ajouté au panier !');
+            location.reload();
+        } else {
+            alert(data.error || 'Erreur lors de l\'ajout au panier');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Une erreur est survenue.');
+    }
+}
+
+
+
+    function voirDetails(livreId) {
+        window.location.href = `/livre/${livreId}`;
+    }
+
+    // GESTION DES FAVORIS - CORRIGÉ
+const isConnected = {{ isConnected ? 'true' : 'false' }};
+document.querySelectorAll('.favorite-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const livreId = this.dataset.id;
+
+        fetch(`/favoris/add/${livreId}`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Livre ajouté aux favoris !');
+                location.reload(); // recharge la page favoris si nécessaire
+            } else {
+                alert('Erreur : ' + (data.error || 'Impossible d’ajouter le livre'));
+            }
+        });
+    });
+});
+
+</script>
+<script src="https://js.stripe.com/v3/"></script>
+
+{% endblock %}

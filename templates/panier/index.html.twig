@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+
+<h1>Mon Panier</h1>
+{% if cart is empty %}
+    <p>Votre panier est vide.</p>
+{% else %}
+<table>
+    <tr><th>Produit</th><th>Prix</th><th>Quantité</th><th>Actions</th></tr>
+    {% for id, item in cart %}
+    <tr>
+        <td>{{ item.titre }}</td>
+        <td>{{ item.prix  }} TND</td>
+        <td>
+            <input type="number" value="{{ item.quantite }}" min="1" onchange="updateCart({{ id }}, this.value)">
+        </td>
+        <td>
+            <button onclick="removeFromCart({{ id }})">Supprimer</button>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p>Total : {{ total  }} TND</p>
+
+<!-- Boutons Checkout et Retour -->
+<div style="display: flex; gap: 10px;">
+    <button id="checkoutBtn">Checkout</button>
+<button onclick="window.location.href='{{ path('app_accueil') }}'">Retour</button>
+</div>
+
+{% endif %}
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+async function removeFromCart(id) {
+    await fetch(`/panier/remove/${id}`);
+    location.reload();
+}
+
+async function updateCart(id, qty) {
+    const formData = new FormData();
+    formData.append('quantite', qty);
+    await fetch(`/panier/update/${id}`, { method: 'POST', body: formData });
+    location.reload();
+}
+
+// Fonction Checkout
+document.getElementById('checkoutBtn')?.addEventListener('click', async () => {
+    try {
+        const res = await fetch('/create-checkout-session', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.id && data.publicKey) {
+            const stripe = Stripe(data.publicKey);
+            await stripe.redirectToCheckout({ sessionId: data.id });
+        } else {
+            alert(data.error || 'Erreur lors de la création du paiement.');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Une erreur est survenue.');
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Catégorie{% endblock %}
+
+{% block body %}
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('/images/bg-categories.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    margin: 0;
+}
+
+
+.navbar > div { display:flex; align-items:center; gap:1rem; }
+.navbar .menu a { color:white; text-decoration:none; margin-left:1rem; font-weight:bold; }
+.navbar .menu a:hover { text-decoration:underline; }
+
+.container {
+    max-width: 600px; 
+    margin: 0 auto 2rem; 
+    padding: 2rem; 
+    background-color: rgba(255,255,255,0.95);
+    border-radius: 15px; 
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+h1 { text-align:center; margin-bottom:2rem; color:#333; }
+
+.form-group { margin-bottom:1.2rem; }
+.form-group label { display:block; margin-bottom:0.3rem; font-weight:bold; }
+.form-group input {
+    width:100%;
+    padding:0.5rem 0.8rem;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:1rem;
+}
+
+.btn-submit {
+    background-color: #27ae60;
+    color:white;
+    border:none;
+    padding:0.6rem 1.2rem;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+.btn-submit:hover { background-color:#1e8449; }
+
+.btn-back {
+    background-color:#7f8c8d;
+    color:white;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:bold;
+    display:inline-block;
+    margin-top:1rem;
+}
+.btn-back:hover { background-color:#626e70; }
+
+.btn-delete {
+    background-color:#e74c3c; 
+    color:white;
+    border:none;
+    padding:5px 10px;
+    border-radius:5px;
+    font-size:0.9rem;
+    cursor:pointer;
+    transition: background-color 0.2s;
+}
+.btn-delete:hover { background-color:#c0392b; }
+</style>
+
+
+
+<div class="container">
+    <h1>✏️ Modifier Catégorie</h1>
+
+    {# Formulaire stylé #}
+    {{ form_start(form) }}
+        <div class="form-group">
+            {{ form_label(form.designation) }}
+            {{ form_widget(form.designation, {'attr': {'class':'input-field', 'placeholder':'Entrez la désignation'}}) }}
+            {{ form_errors(form.designation) }}
+        </div>
+<div>
+        <button class="btn-submit">Mettre à jour</button>
+    {{ form_end(form) }}
+    {{ include('categorie/_delete_form.html.twig', {'categorie': categorie, 'btn_class':'btn-delete'}) }}
+
+    <a href="{{ path('app_categorie_index') }}" class="btn-back">← Retour à la liste</a>
+    </div>
+</div>
+
+{% endblock %}

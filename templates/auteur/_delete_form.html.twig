@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_auteur_delete', {'id': auteur.id}) }}"
+      style="display:inline-block; margin:0;"
+      onsubmit="return confirm('Voulez-vous vraiment supprimer cet auteur ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ auteur.id) }}">
+    <button type="submit" class="btn btn-delete">Supprimer</button>
+</form>

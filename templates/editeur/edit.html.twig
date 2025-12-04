@@ -1,0 +1,206 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Éditeur{% endblock %}
+
+{% block body %}
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('/images/bg-categories.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* 🌐 NAVBAR */
+
+
+.navbar > div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.navbar .menu a {
+    color: white;
+    text-decoration: none;
+    margin-left: 1rem;
+    font-weight: bold;
+}
+
+.navbar .menu a:hover {
+    text-decoration: underline;
+}
+
+.navbar .search-box input {
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.9rem;
+}
+
+/* 📦 CONTENEUR FORMULAIRE */
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem 2.5rem;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    color: #ffffff; /* texte par défaut blanc */
+}
+
+.btn-back {
+    background-color:#7f8c8d;
+    color:white;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:bold;
+    display:inline-block;
+    margin-top:1rem;
+}
+.btn-back:hover { background-color:#626e70; }
+/* 📝 TITRE */
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 1.8rem;
+}
+
+/* 🧾 FORMULAIRE */
+form div {
+    margin-bottom: 1rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #1abc9c;
+    box-shadow: 0 0 5px rgba(26,188,156,0.5);
+}
+
+/* 🔘 BOUTONS */
+.btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 10px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 0.95rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-update {
+    background-color: #1abc9c;
+    color: white;
+}
+
+.btn-update:hover {
+    background-color: #16a085;
+}
+
+.btn-back {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-back:hover {
+    background-color: #217dbb;
+}
+
+.btn-delete {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c0392b;
+}
+
+/* Conteneur pour 3 boutons sur la même ligne */
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+    justify-content: space-between;
+}7
+/* Labels des formulaires */
+#editeur_form label,
+#editeur_form .form-label {
+    color: #2c3e50; /* blanc */
+    font-weight: bold;
+}
+
+/* Champs du formulaire */
+#editeur_form input,
+#editeur_form select,
+#editeur_form textarea {
+    color: #ffffff; /* texte blanc */
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 0.6rem;
+}
+
+/* Placeholder en blanc */
+#editeur_form input::placeholder,
+#editeur_form textarea::placeholder {
+    color: #cccccc;
+}
+
+/* Focus */
+#editeur_form input:focus,
+#editeur_form select:focus,
+#editeur_form textarea:focus {
+    border-color: #1abc9c;
+    box-shadow: 0 0 5px rgba(26,188,156,0.5);
+    outline: none;
+}
+<style>
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    </style>
+
+</style>
+
+<!-- 🌐 NAVBAR -->
+
+
+<!-- 🧾 FORMULAIRE -->
+<div class="container">
+    <h1>✏️ Modifier l'Éditeur "{{ editeur.nom }}"</h1>
+
+{{ form_start(form, {'attr': {'id': 'editeur_form'}}) }}
+        {{ form_widget(form) }}
+        <div class="button-row">
+            <button type="submit" class="btn btn-update">Mettre à jour</button>
+            {{ include('editeur/_delete_form.html.twig', { 'button_label': 'Supprimer', 'attr': {'class': 'btn btn-delete'} }) }}
+            <a href="{{ path('app_editeur_index') }}" class="btn btn-back">⬅️ Retour</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+
+<script>
+function filterTable() {
+    const input = document.getElementById('navbarSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('table tbody tr');
+    rows.forEach(row => {
+        const values = Array.from(row.querySelectorAll('td')).map(td => td.textContent.toLowerCase());
+        row.style.display = values.some(val => val.includes(input)) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

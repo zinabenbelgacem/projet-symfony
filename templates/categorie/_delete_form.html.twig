@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_categorie_delete', {'id': categorie.id}) }}" style="display:inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ categorie.id) }}">
+    <button class="{{ btn_class|default('btn-delete') }}" onclick="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');">
+        Supprimer
+    </button>
+</form>

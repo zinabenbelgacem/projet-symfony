@@ -1,0 +1,65 @@
+{{ form_start(form) }}
+
+    <div class="form-group">
+        {{ form_label(form.titre) }}
+        {{ form_widget(form.titre, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.titre) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.quantite) }}
+        {{ form_widget(form.quantite, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.quantite) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.prixUnitaire) }}
+        {{ form_widget(form.prixUnitaire, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.prixUnitaire) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.isbn) }}
+        {{ form_widget(form.isbn, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.isbn) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.datePublication) }}
+        {{ form_widget(form.datePublication, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.datePublication) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.categorie) }}
+        {{ form_widget(form.categorie, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.categorie) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.editeur) }}
+        {{ form_widget(form.editeur, {'attr': {'class': 'form-control'}}) }}
+        {{ form_errors(form.editeur) }}
+    </div>
+
+    {# --- Auteurs sous forme de liste déroulante multiple --- #}
+  <div class="form-group">
+    {{ form_label(form.auteurs) }}
+    {{ form_widget(form.auteurs, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.auteurs) }}
+</div>
+
+
+    <button class="btn btn-edit">{{ button_label|default('Enregistrer') }}</button>
+
+{{ form_end(form) }}
+
+<style>
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    </style>
